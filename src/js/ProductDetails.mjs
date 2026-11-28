@@ -1,10 +1,11 @@
-import {getLocalStorage,setLocalStorage} from "./utils.mjs";
+import {getLocalStorage, setLocalStorage, alertMessage} from "./utils.mjs";
 
 export default class ProductDetails {
   constructor(productId, dataSource) {
     this.productId = productId;
     this.product = {};
     this.dataSource = dataSource;
+    this.feedbackTimeout = null;
   }
 
 
@@ -44,6 +45,26 @@ export default class ProductDetails {
     addProductToCart() {
         const cartItems = getLocalStorage("so-cart") || [];
         cartItems.push(this.product);
-        setLocalStorage("so-cart", cartItems);
+      setLocalStorage("so-cart", cartItems);
+      
+      // W04 Individual: Remove previous alerts
+      document.querySelectorAll(".alert").forEach((alert) => {
+        alert.remove();
+      });
+
+      // W04 Individual: Confirm that the product was added
+      alertMessage("Product added to cart!", false);
+      // W04 Individual: Visual button feedback
+      const button = document.getElementById("addToCart");
+
+      button.textContent = "✓ Added to Cart!";
+      button.classList.add("added");
+
+      clearTimeout(this.feedbackTimeout);
+
+      this.feedbackTimeout = setTimeout(() => {
+        button.textContent = "Add to Cart";
+        button.classList.remove("added");
+      }, 2500);
     }
 }
