@@ -1,4 +1,4 @@
-import { getLocalStorage } from "./utils.mjs";
+import { getLocalStorage, alertMessage } from "./utils.mjs";
 
 import ExternalServices from "./ExternalServices.mjs";
 
@@ -104,8 +104,34 @@ export default class CheckoutProcess {
 
         // Send the order to ExternalServices
         const services = new ExternalServices();
-        const response = await services.checkout(order);
+        //const response = await services.checkout(order);
 
-        return response;
+        // W04 Individual: Error handling
+        try {
+            const response = await services.checkout(order);
+
+            // W04 Individual: Clear the cart after a successful order
+            localStorage.removeItem("so-cart");
+
+            // Redirect the customer to the success page
+            window.location.href = "./success.html";
+
+            return response;
+        } 
+        catch (err) {
+            // W04 Individual: Remove previous error messages
+            document.querySelectorAll(".alert").forEach((alert) => {
+                alert.remove();
+            });
+
+            // Display the errors returned by the server
+            if (err.name === "servicesError") {
+                Object.values(err.message).forEach((message) => {
+                    alertMessage(message);
+                });
+            } else {
+                alertMessage("Something went wrong. Please try again.");
+            }
+        }
     }
 }

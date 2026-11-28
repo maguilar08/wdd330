@@ -103,3 +103,38 @@ export async function loadHeaderFooter() {
     cartCount.hidden = false;
   }
 }
+
+// W04 Individual: Display alert messages
+export function alertMessage(message, scroll = true) {
+  // create element to hold the alert
+  const alert = document.createElement("div");
+  // add a class to style the alert
+  alert.classList.add("alert");
+
+  // Set the contents
+  const text = document.createElement("span");
+  text.textContent = message;
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "X";
+  close.setAttribute("aria-label", "Dismiss alert");
+
+  alert.append(text, close);
+
+  // Add a listener to see if they clicked on the X
+  alert.addEventListener("click", function (e) {
+    if (e.target === close) {
+      main.removeChild(this);
+    }
+  });
+
+  // add the alert to the top of main
+  const main = document.querySelector("main");
+  main.prepend(alert);
+
+  // Scroll to the top of the window
+  if (scroll) {
+    window.scrollTo(0, 0);
+  }
+}
